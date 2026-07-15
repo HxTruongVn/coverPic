@@ -1,0 +1,17 @@
+# Photo Master Pro – requirements
+# Đã test trên Python 3.10 / Windows
+# Cài: pip install -r requirements.txt --user
+
+numpy==1.26.4
+pillow>=10.0
+opencv-python
+customtkinter
+mediapipe==0.10.14
+torch==2.0.1
+torchvision==0.15.2
+gfpgan
+realesrgan
+basicsr
+facexlib
+rembg
+pywin32

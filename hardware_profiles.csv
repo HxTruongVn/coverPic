@@ -1,0 +1,7 @@
+profile,min_vram_gb,min_ram_gb,min_cpu_cores,need_cuda,half_precision,tile_size,batch_workers,enable_realesrgan_4x,enable_codeformer,enable_deoldify,enable_sd_inpainting,enable_multi_gpu,ghi_chu
+Low - Văn phòng cũ,0,0,1,False,False,256,1,False,False,False,False,False,Chỉ dùng rembg + căn mặt; bỏ qua AI enhance
+Mid - Văn phòng phổ thông,0,16,4,False,False,512,2,False,False,False,False,False,Đủ dùng cho ảnh thẻ hàng ngày
+Mid+ - Máy trạm nhẹ,4,16,4,True,True,512,4,True,False,True,False,False,GFPGAN + Real-ESRGAN 2x chạy tốt
+High - Máy trạm,8,32,8,True,True,1024,8,True,True,True,False,False,Đủ mạnh cho toàn bộ tính năng
+Ultra - Workstation,20,64,12,True,True,2048,16,True,True,True,True,False,SD Inpainting + CodeFormer chạy mượt
+Server - Multi-GPU,40,128,16,True,True,2048,32,True,True,True,True,True,Dùng torch.nn.DataParallel
