@@ -3706,24 +3706,36 @@ def run_silent_mode():
 
     response = DISPATCHER.dispatch(request)
 
-    # Luu ket qua
-    save_path = req_data.get("options", {}).get("save_path")
-    if save_path and response.success and response.output:
-        result_img = response.output.image if hasattr(response.output, "image") else None
-        if result_img:
-            kwargs = {"quality": 95}
-            if _SRGB_ICC_BYTES:
-                kwargs["icc_profile"] = _SRGB_ICC_BYTES
-            result_img.convert("RGB").save(save_path, **kwargs)
-            print("SUCCESS:", save_path)
-        else:
-            print("SUCCESS but no image")
-    elif not response.success:
+    if not response.success:
         print("ERROR:", response.error)
-    else:
-        print("SUCCESS but no save_path")
+        sys.exit(1)
 
-    sys.exit(0 if response.success else 1)
+    save_path = req_data.get("options", {}).get("save_path")
+    if not save_path:
+        # Processing-only callers do not request an output file.
+        print("SUCCESS but no save_path")
+        sys.exit(0)
+
+    result_img = getattr(response.output, "image", None)
+    if result_img is None:
+        print("ERROR: no output image")
+        sys.exit(1)
+
+    kwargs = {"quality": 95}
+    if _SRGB_ICC_BYTES:
+        kwargs["icc_profile"] = _SRGB_ICC_BYTES
+    try:
+        with tempfile.TemporaryDirectory(dir=os.path.dirname(os.path.abspath(save_path))) as folder:
+            staged = os.path.join(folder, "result" + os.path.splitext(save_path)[1])
+            result_img.convert("RGB").save(staged, **kwargs)
+            if not os.path.getsize(staged):
+                raise ValueError("empty output image")
+            os.replace(staged, save_path)
+    except (OSError, ValueError, TypeError) as exc:
+        print("ERROR:", exc)
+        sys.exit(1)
+    print("SUCCESS:", save_path)
+    sys.exit(0)
 
 
 def main():
